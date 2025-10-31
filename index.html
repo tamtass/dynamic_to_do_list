@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Dynamic To-Do List</title>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+  <main class="app">
+    <aside class="sidebar">
+      <header class="sidebar-header">
+        <h2>Lists</h2>
+      </header>
+
+      <section class="lists-area">
+        <ul id="lists" class="lists"></ul>
+      </section>
+
+      <section class="new-list-area">
+        <form id="new-list-form" aria-label="Create new list">
+          <label for="new-list-name" class="visually-hidden">New list name</label>
+          <input id="new-list-name" type="text" placeholder="New list name..." required>
+          <button type="submit" class="add-btn">+</button>
+        </form>
+      </section>
+    </aside>
+
+    <section class="main-area">
+      <header class="app-header">
+        <button id="sidebar-toggle" class="sidebar-toggle" aria-label="Toggle lists">☰</button>
+        <h1 id="current-list-name" title="Double-click to rename">To‑Do</h1>
+        <p class="subtitle">Simple, fast, and persistent</p>
+      </header>
+
+      <section class="todo-input-area">
+        <form id="todo-form" aria-label="Add new todo">
+          <label for="new-todo" class="visually-hidden">Add a new task</label>
+          <input id="new-todo" name="new-todo" type="text" placeholder="Add a new task..." autocomplete="off" required>
+          <button type="submit" class="add-btn" aria-label="Add task">Add</button>
+        </form>
+      </section>
+
+      <section class="todo-list-area">
+        <ul id="todo-list" class="todo-list" aria-live="polite"></ul>
+      </section>
+
+      <footer class="todo-footer">
+        <div class="left">
+          <span id="items-left">0</span> items left
+        </div>
+        <div class="filters">
+          <button class="filter-btn active" data-filter="all">All</button>
+          <button class="filter-btn" data-filter="active">Active</button>
+          <button class="filter-btn" data-filter="completed">Completed</button>
+        </div>
+        <div class="right">
+          <button id="clear-completed" class="clear-btn">Clear completed</button>
+        </div>
+      </footer>
+    </section>
+  </main>
+  <div id="overlay" class="overlay" aria-hidden="true"></div>
+  <!-- Confirmation modal (custom) -->
+  <div id="confirm-modal" class="confirm-modal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="confirm-modal-title">
+    <div class="confirm-backdrop"></div>
+    <div class="confirm-dialog" role="document">
+      <h3 id="confirm-modal-title">Confirm</h3>
+      <p id="confirm-modal-message">Are you sure?</p>
+      <div class="confirm-actions">
+        <button id="confirm-cancel" class="action-btn">Cancel</button>
+        <button id="confirm-ok" class="add-btn">Delete</button>
+      </div>
+    </div>
+  </div>
+  <script src="js/script.js" defer></script>
+</body>
+</html>
