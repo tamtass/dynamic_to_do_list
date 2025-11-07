@@ -1,9 +1,8 @@
-/* Dark grey background with pastel green accents */
 :root{
-  --bg: #2b2b2b; /* dark grey */
+  --bg: #2b2b2b;
   --panel: #353535;
   --muted: #9aa6a1;
-  --accent: #a8e6a3; /* pastel green */
+  --accent: #a8e6a3;
   --accent-2: #8fd19e;
   --glass: rgba(255,255,255,0.03);
   --danger: #ff6b6b;
@@ -49,27 +48,20 @@ body{
 .new-list-area form{display:flex;gap:8px}
 .new-list-area input{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.03);background:var(--glass);color:var(--text)}
 
-/* Overlay used when sidebar is open on small screens */
 .overlay{display:none}
-
-/* sidebar toggle button (hidden on desktop) */
 .sidebar-toggle{display:none;background:transparent;border:none;color:var(--muted);font-size:20px;padding:6px;margin-right:8px;cursor:pointer}
 
 @media (max-width:800px){
   .app{max-width:100%;}
-  /* make sidebar an overlay off-canvas */
   .sidebar{position:fixed;left:0;top:0;bottom:0;width:260px;transform:translateX(-110%);transition:transform 220ms ease-in-out;z-index:50;border-radius:0;padding:16px}
   .main-area{padding:16px}
   .sidebar-toggle{display:inline-block}
   .overlay{display:block;position:fixed;inset:0;background:rgba(0,0,0,0.45);opacity:0;pointer-events:none;transition:opacity 200ms;z-index:40}
-  /* when open */
   body.sidebar-open .sidebar{transform:translateX(0)}
   body.sidebar-open .overlay{opacity:1;pointer-events:auto}
-  /* shorten list labels a bit on small screens */
   .list-item{padding:10px}
 }
 
-/* prevent background scroll when modal open */
 body.modal-open{overflow:hidden}
 
 .app-header h1{
@@ -129,7 +121,6 @@ body.modal-open{overflow:hidden}
   border-radius:8px;
 }
 
-/* Confirmation modal styles */
 .confirm-modal{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;pointer-events:none;opacity:0;transition:opacity 160ms ease;z-index:120}
 .confirm-modal[aria-hidden="false"]{pointer-events:auto;opacity:1}
 .confirm-backdrop{position:absolute;inset:0;background:rgba(0,0,0,0.55);border-radius:0}
@@ -139,8 +130,6 @@ body.modal-open{overflow:hidden}
 .confirm-actions{display:flex;gap:8px;justify-content:flex-end}
 .confirm-actions .action-btn{background:transparent;border:1px solid rgba(255,255,255,0.04);padding:8px 12px;border-radius:8px;color:var(--muted)}
 .confirm-actions .add-btn{padding:8px 12px}
-
-/* Small adjustments so modal buttons look consistent */
 .confirm-actions .action-btn:hover{background:rgba(255,255,255,0.02);color:var(--text)}
 
 .todo-item{

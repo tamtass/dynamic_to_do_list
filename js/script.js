@@ -1,12 +1,9 @@
-/* Multi-list To-Do app with localStorage persistence */
 (function () {
   const STORAGE_KEY = 'dynamic_todo_list.v2';
 
-  // Data shape: { lists: [{id,name,tasks:[{id,text,completed}]}], activeListId }
   let store = { lists: [], activeListId: null };
   let filter = 'all';
 
-  // DOM
   const $form = document.getElementById('todo-form');
   const $input = document.getElementById('new-todo');
   const $list = document.getElementById('todo-list');
@@ -35,7 +32,6 @@
           store = { lists: [list], activeListId: list.id };
           save();
         } else {
-          // create initial default list
           const list = { id: uid(), name: 'To-Do List', tasks: [] };
           store = { lists: [list], activeListId: list.id };
           save();
@@ -49,24 +45,20 @@
 
   function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 6); }
 
-  // Lists management
   function createList(name) {
     const list = { id: uid(), name: name || 'New List', tasks: [] };
-    // add new lists to the end (bottom) instead of the top
     store.lists.push(list);
     store.activeListId = list.id;
     save();
     render();
-    // ensure the new list is visible in the sidebar
     try {
       const el = document.querySelector('#lists .list-item[data-id="' + list.id + '"]');
       if (el && el.scrollIntoView) el.scrollIntoView({ behavior: 'smooth', block: 'end' });
-    } catch (e) { /* ignore scroll errors */ }
+    } catch (e) { }
     return list;
   }
 
   function deleteList(id) {
-    // use custom modal confirmation
     (async function(){
       const ok = await confirmModal('Delete this list? This cannot be undone.');
       if (!ok) return;
@@ -75,7 +67,6 @@
         if (store.lists.length) {
           store.activeListId = store.lists[0].id;
         } else {
-          // create default list to ensure at least one exists
           const list = { id: uid(), name: 'To-Do List', tasks: [] };
           store.lists = [list];
           store.activeListId = list.id;
@@ -102,7 +93,6 @@
 
   function currentList() { return store.lists.find(l => l.id === store.activeListId) || null; }
 
-  // Tasks
   function addTask(text) {
     const trimmed = text.trim();
     if (!trimmed) return;
@@ -168,7 +158,6 @@
     });
   }
 
-  // Renderers
   function createTaskElement(task) {
     const li = document.createElement('li');
     li.className = 'todo-item';
@@ -204,7 +193,6 @@
     li.appendChild(text);
     li.appendChild(actions);
 
-    // events
     checkbox.addEventListener('click', () => toggleComplete(task.id));
     deleteBtn.addEventListener('click', () => removeTask(task.id));
     editBtn.addEventListener('click', () => startEdit(task.id, text));
@@ -215,7 +203,6 @@
   }
 
   function render() {
-    // render sidebar lists
     $listsSidebar.innerHTML = '';
     store.lists.forEach(l => {
       const li = document.createElement('li');
@@ -240,19 +227,14 @@
       li.appendChild(deleteBtn);
       li.appendChild(right);
 
-      // click to open
       li.addEventListener('click', () => switchList(l.id));
 
-  // delete button: stop propagation so it doesn't switch lists
-  // Call deleteList() which handles confirmation centrally to avoid double prompts
-  deleteBtn.addEventListener('click', (ev) => { ev.stopPropagation(); deleteList(l.id); });
+      deleteBtn.addEventListener('click', (ev) => { ev.stopPropagation(); deleteList(l.id); });
 
-      // double-click to rename using contentEditable (avoids replacing DOM nodes)
       left.addEventListener('dblclick', (e) => {
         e.stopPropagation();
         left.contentEditable = 'true';
         left.focus();
-        // position caret at end
         const range = document.createRange();
         range.selectNodeContents(left);
         range.collapse(false);
@@ -269,17 +251,14 @@
         left.addEventListener('keydown', function onKey(e2) { if (e2.key === 'Enter') { e2.preventDefault(); left.blur(); } if (e2.key === 'Escape') { left.textContent = l.name; left.blur(); } });
       });
 
-  // keep context menu delete as well; deleteList handles confirmation
-  li.addEventListener('contextmenu', (e) => { e.preventDefault(); deleteList(l.id); });
+      li.addEventListener('contextmenu', (e) => { e.preventDefault(); deleteList(l.id); });
 
       $listsSidebar.appendChild(li);
     });
 
-    // render current list
     const list = currentList();
     $list.innerHTML = '';
     if (list) {
-      // enable inputs
       $input.disabled = false;
       if ($todoAddBtn) $todoAddBtn.disabled = false;
       $input.placeholder = 'Add a new task...';
@@ -292,7 +271,6 @@
       });
       visible.forEach(t => $list.appendChild(createTaskElement(t)));
     } else {
-      // no list: disable task input and show prompt
       $currentListName.textContent = 'No List';
       $input.disabled = true;
       if ($todoAddBtn) $todoAddBtn.disabled = true;
@@ -313,10 +291,8 @@
     $filters.forEach(btn => btn.classList.toggle('active', btn.dataset.filter === filter));
   }
 
-  // Event wiring
   $form.addEventListener('submit', (e) => { e.preventDefault(); addTask($input.value); $input.value = ''; $input.focus(); });
 
-  // Guard: prevent adding a task if no list exists (extra safety)
   $form.addEventListener('submit', function guardSubmit(e){
     if (!currentList()){
       e.preventDefault();
@@ -335,17 +311,14 @@
   $filters.forEach(btn => { btn.addEventListener('click', () => { filter = btn.dataset.filter; render(); }); });
   $clearCompleted.addEventListener('click', () => { clearCompleted(); });
 
-  // rename current list by double-clicking title
   $currentListName.addEventListener('dblclick', () => {
     const list = currentList();
     if (!list) return;
-    // Use an inline input while keeping the original H1 in place to avoid orphaned nodes
     const input = document.createElement('input');
     input.type = 'text';
     input.value = list.name;
     input.style.fontSize = '20px';
     input.style.width = '60%';
-    // hide the title and insert the input after it
     $currentListName.style.display = 'none';
     $currentListName.insertAdjacentElement('afterend', input);
     input.focus();
@@ -353,7 +326,6 @@
     function finish() {
       const newName = input.value.trim() || list.name;
       renameList(list.id, newName);
-      // restore title element and remove input
       $currentListName.style.display = '';
       input.remove();
     }
@@ -362,13 +334,11 @@
     input.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); input.blur(); } if (e.key === 'Escape') { input.remove(); $currentListName.style.display = ''; render(); } });
   });
 
-  // init
   function init() { load(); render(); }
 
   init();
 })();
 
-// Sidebar toggle behavior for mobile
 (function(){
   const toggle = document.getElementById('sidebar-toggle');
   const overlay = document.getElementById('overlay');
@@ -378,36 +348,30 @@
     toggle.addEventListener('click', (e)=>{ e.stopPropagation(); if (document.body.classList.contains('sidebar-open')) closeSidebar(); else openSidebar(); });
   }
   if (overlay){ overlay.addEventListener('click', closeSidebar); }
-  // close sidebar when a list is selected (listen globally for clicks on list items)
   document.addEventListener('click', (e)=>{
     if (window.innerWidth <= 800 && document.body.classList.contains('sidebar-open')){
       const target = e.target;
       if (target.closest && target.closest('.list-item')){
-        // let the click handler on list-item run first; close shortly after
         setTimeout(closeSidebar, 120);
       }
     }
   });
 })();
 
-// Custom confirmation modal helper
 (function(){
   const modal = document.getElementById('confirm-modal');
   const msgEl = document.getElementById('confirm-modal-message');
   const btnOk = document.getElementById('confirm-ok');
   const btnCancel = document.getElementById('confirm-cancel');
 
-  // expose globally
   window.confirmModal = function(message){
     return new Promise((resolve) => {
       if (!modal){
-        // fallback to native confirm if modal missing
         resolve(window.confirm(message));
         return;
       }
       msgEl.textContent = message;
       modal.setAttribute('aria-hidden','false');
-      // trap background scroll
       document.body.classList.add('modal-open');
 
       function cleanup(){
@@ -426,7 +390,6 @@
       btnCancel.addEventListener('click', onCancel);
       document.addEventListener('keydown', onKey);
 
-      // focus the cancel by default, focus ok if user presses Tab? choose ok focused
       btnOk.focus();
     });
   };
